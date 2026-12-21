@@ -1066,7 +1066,7 @@ body:has(#lookupView:not(.hidden)) #pkBattleAnimation {
 </section>
 <section class="card" id="bookingFormCard">
     <h3>SET YOUR PK SLOT</h3><p class="sub">Enter your BIGO ID and name, then select a date and available time.</p>
-    <label for="bigoId">BIGO ID</label><input id="bigoId" maxlength="43" autocomplete="off" placeholder="Enter your BIGO ID">
+    <label for="bigoId">BIGO ID</label><input id="bigoId" maxlength="40" autocomplete="off" placeholder="Enter your BIGO ID">
     <label for="userName">Name</label><input id="userName" maxlength="80" autocomplete="name" placeholder="Enter your name">
     <label for="chosenSlot">Date and time</label><input id="chosenSlot" readonly placeholder="Choose date and time above">
     <button id="bookBtn" class="full" disabled>Set OPK slot</button>
@@ -1162,7 +1162,7 @@ body:has(#lookupView:not(.hidden)) #pkBattleAnimation {
         <button id="toggleManualPkForm" class="full" type="button" aria-expanded="false" aria-controls="manualPkFormFields">＋ Manual PK Booking</button>
         <div id="manualPkFormFields" class="hidden">
           <p class="sub" style="margin-top:14px">Admin can create and approve a booking for a user. Select an existing available slot first.</p>
-          <label for="manualBigoId">User BIGO ID</label><input id="manualBigoId" maxlength="43" placeholder="User BIGO ID (BDS + BIGO ID)">
+          <label for="manualBigoId">User BIGO ID</label><input id="manualBigoId" maxlength="40" placeholder="User BIGO ID">
           <label for="manualName">User name</label><input id="manualName" maxlength="80" placeholder="User name">
           <label for="manualDate">PK date</label><input type="date" id="manualDate">
           <label for="manualTime">Available PK time</label><select id="manualTime"><option value="">Choose date first</option></select>
@@ -1549,7 +1549,7 @@ function setupAnnouncementManager(){
   }catch(error){$("announcementAdminStatus").textContent=error.message||String(error);$("announcementAdminStatus").className="status err";}
  });
 }
-function validBookingBdsId(value){const id=String(value||"").trim();return id.startsWith("BDS")&&/^[A-Za-z0-9._-]{3,40}$/.test(id.slice(3));}
+function validBookingBdsId(value){const id=String(value||"").trim();return /^[A-Za-z0-9._-]{3,40}$/.test(id);}
 function displayBigoId(value){return String(value||"");}
 async function cloudflareAdminRequest(path, options={}){
  if(!currentUser||currentUser.isAnonymous)throw new Error("Please sign in as admin first.");
@@ -1948,7 +1948,7 @@ async function saveReportDetails(id){
  const values={};
  modal.querySelectorAll("[data-report-field]").forEach(input=>values[input.dataset.reportField]=input.value.trim());
  if(!values.name){message.textContent="Host name is required.";return;}
- if(!validBookingBdsId(values.bigoId)){message.textContent="Enter BDS followed by the BIGO ID (example: BDSBDSNASK).";return;}
+ if(!validBookingBdsId(values.bigoId)){message.textContent="Enter a valid BIGO ID (3–40 letters, numbers, dots, underscores or hyphens).";return;}
  if(values.opponentBigoId&&!/^[A-Za-z0-9._-]{3,40}$/.test(values.opponentBigoId)){message.textContent="Check the opponent BIGO ID format.";return;}
  if(!values.date||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(values.date)){message.textContent="Choose a valid date.";return;}
  if(!values.time||!/^[0-9]{2}:[0-9]{2}$/.test(values.time)){message.textContent="Choose a valid time.";return;}
@@ -2512,7 +2512,7 @@ function openManualPkReview(initial){
   const confirm=document.getElementById("manualPkReviewConfirm");
   if(!data.date||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(data.date)){msg.textContent="Choose a valid date.";return;}
   if(!TIMES.includes(data.time)){msg.textContent="Choose a valid time.";return;}
-  if(!validBookingBdsId(data.bigoId)){msg.textContent="Enter BDS followed by the BIGO ID (example: BDSBDSNASK).";return;}
+  if(!validBookingBdsId(data.bigoId)){msg.textContent="Enter a valid BIGO ID (3–40 letters, numbers, dots, underscores or hyphens).";return;}
   if(!data.name){msg.textContent="BIGO name is required.";return;}
   if(data.opponentBigoId&&!/^[A-Za-z0-9._-]{3,40}$/.test(data.opponentBigoId)){msg.textContent="Check the opponent BIGO ID.";return;}
   confirm.disabled=true;confirm.textContent="Checking slot…";msg.textContent="Checking that the selected slot is available…";
@@ -2588,7 +2588,7 @@ $("manualCreateBtn").onclick=()=>{
  };
  if(!initial.date){setStatus("manualMessage","Choose a date first.","err");return;}
  if(!initial.time){setStatus("manualMessage","Choose a time first.","err");return;}
- if(!validBookingBdsId(initial.bigoId)){setStatus("manualMessage","Enter BDS followed by the user BIGO ID (example: BDSBDSNASK).","err");return;}
+ if(!validBookingBdsId(initial.bigoId)){setStatus("manualMessage","Enter a valid user BIGO ID (3–40 characters).","err");return;}
  if(!initial.name){setStatus("manualMessage","Enter the user's name.","err");return;}
  if(initial.opponentBigoId&&!/^[A-Za-z0-9._-]{3,40}$/.test(initial.opponentBigoId)){setStatus("manualMessage","Check the opponent BIGO ID format.","err");return;}
  openManualPkReview(initial);
@@ -2615,7 +2615,7 @@ async function saveOpponent(id){
  const input=$("adminBookings").querySelector(`[data-opponent="${CSS.escape(id)}"]`);const opponentBigoId=input?.value.trim()||"";
  const nameInput=$("adminBookings").querySelector(`[data-opponent-name="${CSS.escape(id)}"]`);const opponentName=nameInput?.value.trim()||"";
  if(!hostName){setStatus("adminMessage","Host name is required.","err");return;}
- if(!validBookingBdsId(hostBigoId)){setStatus("adminMessage","Enter BDS followed by the host BIGO ID (example: BDSBDSNASK).","err");return;}
+ if(!validBookingBdsId(hostBigoId)){setStatus("adminMessage","Enter a valid host BIGO ID (3–40 characters).","err");return;}
  if(opponentBigoId&&!/^[A-Za-z0-9._-]{3,40}$/.test(opponentBigoId)){setStatus("adminMessage","Check the opponent BIGO ID format.","err");return;}
  const b=bookings.find(x=>x.id===id);if(!b)return;
  try{
@@ -2790,7 +2790,7 @@ startApp();
     <label>DATE<input type="date" data-report-field="date" required></label>
     <label>TIME<select data-report-field="time" required><option value="20:00">20:00</option><option value="20:15">20:15</option><option value="20:30">20:30</option><option value="20:45">20:45</option><option value="21:00">21:00</option><option value="21:15">21:15</option><option value="21:30">21:30</option><option value="21:45">21:45</option><option value="22:00">22:00</option></select></label>
     <label class="wide">BIGO NAME<input data-report-field="name" placeholder="Host name" maxlength="80" required></label>
-    <label class="wide">BIGO ID<input data-report-field="bigoId" placeholder="Host BIGO ID (BDS + BIGO ID)" maxlength="43" required></label>
+    <label class="wide">BIGO ID<input data-report-field="bigoId" placeholder="Host BIGO ID" maxlength="40" required></label>
     <label>HOST LEVEL<input data-report-field="hostLevel" placeholder="Host level"></label><label>AGENCY NAME<input data-report-field="agencyName" placeholder="Agency name"></label>
     <label>AGENCY TELEGRAM<input data-report-field="agencyTelegram" placeholder="@telegram"></label>
     <label>OPK EVENT<select data-report-field="opkEvent"><option value="">Choose OPK event</option><option>Regular PK</option><option>OPK</option><option>PK Event</option><option>Other</option></select></label>
